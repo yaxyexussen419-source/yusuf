@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SiliconPulse — Technology Journalism</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#060d1b;color:#f1f5f9;font-family:'Space Grotesk',sans-serif;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#060d1b}
+::-webkit-scrollbar-thumb{background:#1e293b;border-radius:3px}
+@keyframes pulse{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:.7;transform:scale(1.06)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.fadeup{animation:fadeUp .55s ease both}
+.fadeup-1{animation-delay:.1s}
+.fadeup-2{animation-delay:.22s}
+.fadeup-3{animation-delay:.34s}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 48px;transition:all .3s ease}
+nav.scrolled{background:#060d1bef;backdrop-filter:blur(24px);border-bottom:1px solid #ffffff0a}
+.nav-logo{display:flex;align-items:center;gap:9px;cursor:pointer}
+.nav-logo-icon{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;font-family:'Syne',sans-serif}
+.nav-logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:#f1f5f9;letter-spacing:-.02em}
+.nav-links{display:flex;gap:2px}
+.nav-link{background:none;border:none;cursor:pointer;padding:8px 16px;border-radius:8px;font-size:14px;font-family:'Space Grotesk',sans-serif;font-weight:500;transition:color .2s;color:#94a3b8}
+.nav-link.active,.nav-link:hover{color:#818cf8}
+.nav-cta{background:linear-gradient(135deg,#6366f1,#8b5cf6);border:none;color:#fff;padding:9px 20px;border-radius:8px;font-size:13px;font-family:'Space Grotesk',sans-serif;font-weight:600;cursor:pointer;transition:opacity .2s}
+.nav-cta:hover{opacity:.85}
+.page{display:none;padding-top:62px;min-height:100vh}
+.page.active{display:block}
+.hero{min-height:calc(100vh - 62px);display:flex;align-items:center;position:relative;overflow:hidden;padding:80px 48px 60px}
+.hero-bg{position:absolute;inset:0;pointer-events:none}
+.blob{position:absolute;border-radius:50%}
+.grid-lines{position:absolute;inset:0;background-image:linear-gradient(#ffffff03 1px,transparent 1px),linear-gradient(90deg,#ffffff03 1px,transparent 1px);background-size:58px 58px}
+.hero-content{max-width:740px;position:relative;z-index:1}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:#6366f115;border:1px solid #6366f130;border-radius:99px;padding:6px 15px;margin-bottom:30px}
+.hero-tag-dot{width:6px;height:6px;border-radius:50%;background:#818cf8;animation:blink 1.4s infinite}
+.hero-tag-text{font-size:11px;color:#818cf8;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.hero-h1{font-family:'Syne',sans-serif;font-size:clamp(44px,6vw,76px);font-weight:800;line-height:1.05;letter-spacing:-.03em;color:#f8fafc;margin:0 0 26px}
+.hero-h1 .grad{background:linear-gradient(135deg,#818cf8,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{font-size:20px;color:#64748b;line-height:1.75;margin:0 0 38px;max-width:540px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn-primary{background:linear-gradient(135deg,#6366f1,#8b5cf6);border:none;color:#fff;padding:14px 28px;border-radius:10px;font-size:15px;font-family:'Space Grotesk',sans-serif;font-weight:600;cursor:pointer;transition:transform .2s,opacity .2s}
+.btn-primary:hover{transform:translateY(-1px);opacity:.9}
+.btn-ghost{background:transparent;border:1px solid #ffffff18;color:#94a3b8;padding:14px 28px;border-radius:10px;font-size:15px;font-family:'Space Grotesk',sans-serif;font-weight:500;cursor:pointer;transition:all .2s}
+.btn-ghost:hover{border-color:#ffffff33;color:#cbd5e1}
+.stats-bar{background:#080f1e;border-top:1px solid #ffffff07;border-bottom:1px solid #ffffff07;padding:30px 48px}
+.stats-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.stat-item{text-align:center}
+.stat-val{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:#818cf8;letter-spacing:-.03em}
+.stat-label{font-size:12px;color:#475569;margin-top:5px;text-transform:uppercase;letter-spacing:.08em}
+.section{padding:76px 48px;max-width:1200px;margin:0 auto}
+.section-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:38px}
+.section-title{font-family:'Syne',sans-serif;font-size:31px;font-weight:800;color:#f1f5f9;letter-spacing:-.02em}
+.section-sub{color:#475569;font-size:13px;margin-top:7px}
+.view-all{background:none;border:1px solid #ffffff14;color:#64748b;padding:8px 17px;border-radius:8px;font-size:12px;cursor:pointer;font-family:'Space Grotesk',sans-serif;transition:all .2s}
+.view-all:hover{border-color:#ffffff28;color:#94a3b8}
+.posts-hero-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:20px}
+.posts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.post-card{background:#080f1e;border:1px solid #ffffff0c;border-radius:16px;overflow:hidden;cursor:pointer;transition:all .25s ease;display:flex;flex-direction:column}
+.post-card:hover{background:#0f172a;border-color:#6366f130;transform:translateY(-3px);box-shadow:0 12px 44px #6366f11e}
+.post-card-img{position:relative;overflow:hidden}
+.post-card-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s ease;display:block}
+.post-card:hover .post-card-img img{transform:scale(1.05)}
+.post-card-img-overlay{position:absolute;inset:0;background:linear-gradient(to top,#080f1ecc 15%,transparent)}
+.post-card-badge{position:absolute;top:11px;left:11px}
+.post-card-body{padding:18px 20px 20px;flex:1;display:flex;flex-direction:column}
+.post-card-title{font-family:'Syne',sans-serif;font-weight:700;color:#f1f5f9;line-height:1.3;margin:0 0 10px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical}
+.post-card-excerpt{color:#475569;font-size:13px;line-height:1.6;margin:0 0 15px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;flex:1}
+.post-card-meta{display:flex;align-items:center;justify-content:space-between}
+.post-card-author{display:flex;align-items:center;gap:8px}
+.post-card-author-name{font-size:12px;color:#475569}
+.post-card-time{font-size:11px;color:#334155}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;font-family:'Syne',sans-serif;letter-spacing:.02em}
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.cat-card{border-radius:12px;padding:20px 22px;text-align:left;cursor:pointer;border:1px solid;transition:all .2s;background:none}
+.cat-card:hover{transform:translateY(-1px)}
+.cat-icon{font-size:24px;margin-bottom:8px}
+.cat-name{font-family:'Syne',sans-serif;font-weight:700;font-size:14.5px;margin-bottom:4px}
+.cat-count{font-size:12px;color:#475569}
+.newsletter-section{background:#080f1e;border-top:1px solid #ffffff07;padding:76px 48px}
+.newsletter-inner{max-width:520px;margin:0 auto;text-align:center}
+.newsletter-eyebrow{font-size:11px;color:#818cf8;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:15px}
+.newsletter-title{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:#f8fafc;margin:0 0 15px;letter-spacing:-.025em}
+.newsletter-sub{color:#64748b;font-size:16px;line-height:1.7;margin:0 0 30px}
+.newsletter-form{display:flex;gap:9px}
+.newsletter-input{flex:1;background:#0f172a;border:1px solid #ffffff16;border-radius:9px;padding:12px 15px;color:#f1f5f9;font-size:14px;font-family:'Space Grotesk',sans-serif;outline:none}
+.newsletter-input:focus{border-color:#6366f144}
+.newsletter-btn{background:linear-gradient(135deg,#6366f1,#8b5cf6);border:none;color:#fff;padding:12px 22px;border-radius:9px;font-size:13px;font-family:'Space Grotesk',sans-serif;font-weight:600;cursor:pointer;white-space:nowrap}
+.authors-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.author-card{background:#080f1e;border:1px solid #ffffff0a;border-radius:14px;padding:24px 18px;text-align:center}
+.author-name{font-family:'Syne',sans-serif;font-weight:700;color:#f1f5f9;font-size:14.5px;margin:11px 0 4px}
+.author-role{font-size:11.5px;color:#818cf8;margin-bottom:10px;font-weight:600}
+.author-bio{font-size:12px;color:#475569;line-height:1.6;margin:0 0 10px}
+.blog-header{padding:60px 48px 34px;border-bottom:1px solid #ffffff07}
+.blog-header-inner{max-width:1200px;margin:0 auto}
+.blog-h1{font-family:'Syne',sans-serif;font-size:50px;font-weight:800;color:#f8fafc;margin:0 0 10px;letter-spacing:-.03em}
+.blog-sub{color:#475569;font-size:15px;margin:0 0 28px}
+.search-input{width:100%;max-width:480px;background:#0f172a;border:1px solid #ffffff16;border-radius:10px;padding:12px 16px;color:#f1f5f9;font-size:14px;font-family:'Space Grotesk',sans-serif;outline:none}
+.search-input:focus{border-color:#6366f140}
+.filter-bar{padding:26px 48px;border-bottom:1px solid #ffffff07}
+.filter-bar-inner{max-width:1200px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap}
+.filter-btn{border-radius:99px;padding:7px 15px;font-size:13px;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:500;transition:all .2s;border:1px solid}
+#progress-bar{position:fixed;top:62px;left:0;right:0;height:2px;background:#ffffff07;z-index:150;display:none}
+#progress-fill{height:100%;background:linear-gradient(90deg,#6366f1,#c084fc);width:0%;transition:width .1s linear}
+.post-hero{position:relative;height:460px;overflow:hidden}
+.post-hero img{width:100%;height:100%;object-fit:cover}
+.post-hero-overlay{position:absolute;inset:0;background:linear-gradient(to top,#060d1b 30%,#060d1b55 65%,transparent)}
+.post-body-wrap{max-width:740px;margin:-80px auto 0;padding:0 28px;position:relative;z-index:1}
+.post-title{font-family:'Syne',sans-serif;font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.12;letter-spacing:-.025em;color:#f8fafc;margin:18px 0 24px}
+.post-deck{font-size:20px;color:#64748b;line-height:1.75;margin:0 0 30px}
+.post-byline{display:flex;align-items:center;gap:15px;padding:19px 0;border-top:1px solid #ffffff0a;border-bottom:1px solid #ffffff0a;margin-bottom:48px}
+.post-byline-name{font-weight:600;color:#e2e8f0;font-size:13.5px}
+.post-byline-meta{font-size:12px;color:#475569;margin-top:3px}
+.post-share-btns{margin-left:auto;display:flex;gap:7px}
+.share-btn{background:#0f172a;border:1px solid #ffffff10;color:#64748b;padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-family:'Space Grotesk',sans-serif}
+.post-article{color:#cbd5e1;font-size:18px;line-height:1.84;font-family:'Georgia',serif}
+.post-article p{margin:0 0 28px}
+.post-blockquote{margin:38px 0;padding:24px 30px;border-left:3px solid #6366f1;background:#0f172a;border-radius:0 12px 12px 0}
+.post-blockquote p{margin:0;font-size:20px;color:#e2e8f0;font-style:italic;line-height:1.7}
+.post-blockquote cite{display:block;margin-top:11px;font-size:12px;color:#475569;font-style:normal;font-family:'Space Grotesk',sans-serif}
+.post-tags{display:flex;gap:8px;margin:38px 0;flex-wrap:wrap}
+.post-tag{background:#0f172a;border:1px solid #ffffff10;color:#475569;padding:5px 12px;border-radius:6px;font-size:12px;font-family:'Space Grotesk',sans-serif}
+.author-bio-card{background:#080f1e;border:1px solid #ffffff0a;border-radius:15px;padding:24px;margin-bottom:56px}
+.team-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-bottom:76px}
+.team-card{background:#080f1e;border:1px solid #ffffff0a;border-radius:15px;padding:28px;display:flex;gap:20px;align-items:flex-start}
+.timeline-item{display:flex;gap:30px;margin-bottom:38px;padding-left:30px;position:relative}
+.timeline-dot{position:absolute;left:-5px;top:5px;width:10px;height:10px;border-radius:50%;background:#6366f1;border:2px solid #818cf8}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;padding:76px 48px;max-width:1100px;margin:0 auto}
+.contact-label{display:block;font-size:11px;color:#475569;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.contact-input,.contact-textarea{width:100%;background:#0f172a;border:1px solid #ffffff16;border-radius:9px;padding:12px 15px;color:#f1f5f9;font-size:13px;font-family:'Space Grotesk',sans-serif;outline:none;transition:border-color .2s}
+.contact-input:focus,.contact-textarea:focus{border-color:#6366f144}
+.contact-textarea{resize:vertical;min-height:115px}
+.faq-item{background:#080f1e;border:1px solid #ffffff0a;border-radius:10px;overflow:hidden;margin-bottom:3px}
+.faq-btn{width:100%;background:none;border:none;color:#e2e8f0;padding:15px 19px;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600}
+.faq-ans{padding:0 19px 15px;color:#64748b;font-size:13px;line-height:1.7}
+.social-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #ffffff07}
+footer{background:#040b16;border-top:1px solid #ffffff07;padding:48px 48px 30px}
+.footer-inner{max-width:1200px;margin:0 auto}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:38px}
+.footer-desc{color:#334155;font-size:13px;line-height:1.7;max-width:268px;margin-top:14px}
+.footer-col-title{font-size:11px;color:#475569;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:15px}
+.footer-link{background:none;border:none;color:#334155;font-size:13px;cursor:pointer;padding:0;font-family:'Space Grotesk',sans-serif;display:block;margin-bottom:10px;text-align:left;transition:color .2s}
+.footer-link:hover{color:#64748b}
+.footer-bottom{border-top:1px solid #ffffff07;padding-top:24px;display:flex;justify-content:space-between}
+.footer-copy{font-size:12px;color:#1e293b}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"><div id="progress-fill"></div></div>
+
+<nav id="navbar">
+  <div class="nav-logo" onclick="showPage('home')">
+    <div class="nav-logo-icon">S</div>
+    <span class="nav-logo-text">SiliconPulse</span>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" id="nav-home" onclick="showPage('home')">Home</button>
+    <button class="nav-link" id="nav-blog" onclick="showPage('blog')">Blog</button>
+    <button class="nav-link" id="nav-about" onclick="showPage('about')">About</button>
+    <button class="nav-link" id="nav-contact" onclick="showPage('contact')">Contact</button>
+  </div>
+  <button class="nav-cta">Subscribe</button>
+</nav>
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="blob" style="top:10%;left:58%;width:560px;height:560px;background:radial-gradient(circle,#6366f11c 0%,transparent 70%);animation:pulse 7s ease-in-out infinite"></div>
+      <div class="blob" style="top:55%;left:1%;width:380px;height:380px;background:radial-gradient(circle,#8b5cf615 0%,transparent 70%);animation:pulse 9s ease-in-out infinite reverse"></div>
+      <div class="blob" style="bottom:7%;right:7%;width:300px;height:300px;background:radial-gradient(circle,#06b6d413 0%,transparent 70%);animation:pulse 5.5s ease-in-out infinite"></div>
+      <div class="grid-lines"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-tag fadeup"><div class="hero-tag-dot"></div><span class="hero-tag-text">Live Coverage · May 2026</span></div>
+      <h1 class="hero-h1 fadeup fadeup-1">The Future<br><span class="grad">Is Being Built</span><br>Right Now</h1>
+      <p class="hero-sub fadeup fadeup-2">Deep-dive journalism on AI, cybersecurity, engineering, and the startups reshaping how the world works.</p>
+      <div class="hero-btns fadeup fadeup-3">
+        <button class="btn-primary" onclick="showPage('blog')">Browse All Articles →</button>
+        <button class="btn-ghost" onclick="showPage('about')">Meet the Team</button>
+      </div>
+    </div>
+  </section>
+  <div class="stats-bar">
+    <div class="stats-grid">
+      <div class="stat-item"><div class="stat-val">2.4M</div><div class="stat-label">Monthly Readers</div></div>
+      <div class="stat-item"><div class="stat-val">1,847</div><div class="stat-label">Articles Published</div></div>
+      <div class="stat-item"><div class="stat-val">94</div><div class="stat-label">Contributors</div></div>
+      <div class="stat-item"><div class="stat-val">6</div><div class="stat-label">Years Running</div></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-header">
+      <div><div class="section-title">Featured Stories</div><div class="section-sub">What the industry is reading right now</div></div>
+      <button class="view-all" onclick="showPage('blog')">View All →</button>
+    </div>
+    <div class="posts-hero-grid" id="featured-posts"></div>
+  </div>
+  <div class="section" style="padding-top:0">
+    <div class="section-title" style="margin-bottom:28px">Browse by Topic</div>
+    <div class="cat-grid" id="cat-grid"></div>
+  </div>
+  <div class="newsletter-section" id="nl-section">
+    <div class="newsletter-inner">
+      <div class="newsletter-eyebrow">Weekly Digest</div>
+      <div class="newsletter-title">Stay Ahead of the Curve</div>
+      <p class="newsletter-sub">Every Friday: a curated dispatch of the week's most important technology stories. No noise. No filler.</p>
+      <div id="nl-form-wrap">
+        <div class="newsletter-form">
+          <input id="nl-input" class="newsletter-input" type="email" placeholder="your@email.com">
+          <button class="newsletter-btn" onclick="subscribeNL()">Subscribe Free</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title" style="margin-bottom:28px">Our Writers</div>
+    <div class="authors-grid" id="authors-home"></div>
+  </div>
+  <div id="footer-home"></div>
+</div>
+
+<!-- BLOG -->
+<div id="page-blog" class="page">
+  <div class="blog-header">
+    <div class="blog-header-inner">
+      <h1 class="blog-h1">The Archive</h1>
+      <p class="blog-sub" id="blog-count-text">8 articles across 7 categories</p>
+      <input id="search-input" class="search-input" placeholder="Search articles..." oninput="filterPosts()">
+    </div>
+  </div>
+  <div class="filter-bar"><div class="filter-bar-inner" id="filter-bar"></div></div>
+  <div class="section">
+    <div class="posts-grid" id="blog-posts-grid"></div>
+    <div id="no-results" style="display:none;text-align:center;color:#475569;padding:80px 0;font-size:16px">No articles match your search.</div>
+  </div>
+  <div id="footer-blog"></div>
+</div>
+
+<!-- POST -->
+<div id="page-post" class="page">
+  <div class="post-hero"><img id="post-img" src="" alt=""><div class="post-hero-overlay"></div></div>
+  <div class="post-body-wrap">
+    <div id="post-badge-wrap" style="margin-bottom:14px"></div>
+    <h1 class="post-title" id="post-title"></h1>
+    <p class="post-deck" id="post-deck"></p>
+    <div class="post-byline">
+      <div id="post-avatar-wrap"></div>
+      <div><div class="post-byline-name" id="post-author-name"></div><div class="post-byline-meta" id="post-author-meta"></div></div>
+      <div class="post-share-btns"><button class="share-btn">Twitter</button><button class="share-btn">Copy Link</button></div>
+    </div>
+    <article class="post-article" id="post-article-body"></article>
+    <div class="post-tags" id="post-tags"></div>
+    <div class="author-bio-card" id="post-bio-card"></div>
+    <div id="related-section"></div>
+  </div>
+  <div id="footer-post"></div>
+</div>
+
+<!-- ABOUT -->
+<div id="page-about" class="page">
+  <div class="section" style="padding-bottom:0">
+    <div style="max-width:700px">
+      <div style="font-size:11px;color:#818cf8;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:15px">About</div>
+      <h1 style="font-family:'Syne',sans-serif;font-size:clamp(36px,5vw,62px);font-weight:800;line-height:1.1;letter-spacing:-.03em;color:#f8fafc;margin:0 0 26px">Technology Journalism<br><span style="background:linear-gradient(135deg,#818cf8,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Without the Hype</span></h1>
+      <p style="font-size:18px;color:#64748b;line-height:1.8">SiliconPulse was built on a single premise: the people building the future deserve media that takes the work as seriously as they do. We cover AI, cybersecurity, systems engineering, and the startup ecosystem with technical depth and editorial rigor.</p>
+    </div>
+  </div>
+  <div class="section" style="padding-top:58px">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:76px" id="about-stats"></div>
+    <div class="section-title" style="margin-bottom:32px">The Team</div>
+    <div class="team-grid" id="team-grid"></div>
+    <div class="section-title" style="margin-bottom:32px">Our History</div>
+    <div style="position:relative;padding-left:0">
+      <div style="position:absolute;left:0;top:0;bottom:0;width:1px;background:#ffffff08"></div>
+      <div id="timeline-items"></div>
+    </div>
+  </div>
+  <div id="footer-about"></div>
+</div>
+
+<!-- CONTACT -->
+<div id="page-contact" class="page">
+  <div class="contact-grid">
+    <div>
+      <div style="font-size:11px;color:#818cf8;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:15px">Get In Touch</div>
+      <h1 style="font-family:'Syne',sans-serif;font-size:48px;font-weight:800;color:#f8fafc;margin:0 0 20px;letter-spacing:-.03em">Contact Us</h1>
+      <p style="color:#64748b;font-size:16px;line-height:1.8;margin:0 0 36px">Pitches, corrections, partnerships, or just a note — we're reachable.</p>
+      <div id="contact-form-wrap">
+        <div style="display:flex;flex-direction:column;gap:15px">
+          <div><label class="contact-label">Name</label><input id="cf-name" class="contact-input" placeholder="Your name"></div>
+          <div><label class="contact-label">Email</label><input id="cf-email" class="contact-input" type="email" placeholder="you@example.com"></div>
+          <div><label class="contact-label">Subject</label><input id="cf-subject" class="contact-input" placeholder="What's this about?"></div>
+          <div><label class="contact-label">Message</label><textarea id="cf-message" class="contact-textarea" rows="5" placeholder="Your message..."></textarea></div>
+          <button class="btn-primary" style="align-self:flex-start" onclick="submitContact()">Send Message →</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2 style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:#f1f5f9;margin:0 0 22px;letter-spacing:-.02em">Frequently Asked</h2>
+      <div id="faq-list"></div>
+      <div style="margin-top:38px;background:#080f1e;border:1px solid #ffffff0a;border-radius:14px;padding:24px">
+        <div style="font-size:11px;color:#475569;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:15px">Find Us</div>
+        <div class="social-row"><span style="font-size:13px;color:#475569">Twitter</span><span style="font-size:13px;color:#818cf8">@siliconpulse</span></div>
+        <div class="social-row"><span style="font-size:13px;color:#475569">LinkedIn</span><span style="font-size:13px;color:#818cf8">SiliconPulse Media</span></div>
+        <div class="social-row" style="border:none"><span style="font-size:13px;color:#475569">Email</span><span style="font-size:13px;color:#818cf8">hello@siliconpulse.io</span></div>
+      </div>
+    </div>
+  </div>
+  <div id="footer-contact"></div>
+</div>
+
+<script>
+const CC={AI:"#6366f1",Cybersecurity:"#ef4444",Programming:"#10b981",Startups:"#f59e0b",Gadgets:"#06b6d4","Cloud Computing":"#8b5cf6",Robotics:"#f97316"};
+const CI={AI:"🤖",Cybersecurity:"🔐",Programming:"⌨️",Startups:"🚀",Gadgets:"📱","Cloud Computing":"☁️",Robotics:"🦾"};
+const POSTS=[
+  {id:1,title:"GPT-5's Chain-of-Thought Reasoning Changes Everything We Know About AI",excerpt:"OpenAI's latest model constructs multi-step reasoning trees that outperform human experts in mathematics, medicine, and legal analysis.",category:"AI",readTime:"8 min",date:"May 3, 2026",author:{name:"Layla Hassan",role:"AI Correspondent",avatar:"LH"},tags:["LLM","OpenAI","Reasoning"],image:"https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80"},
+  {id:2,title:"Quantum Key Distribution Goes Commercial: The End of Unbreakable Encryption",excerpt:"Three startups are now selling quantum-secured communication lines to banks and governments, signaling a tectonic shift in cybersecurity.",category:"Cybersecurity",readTime:"6 min",date:"Apr 29, 2026",author:{name:"Marcus Webb",role:"Security Editor",avatar:"MW"},tags:["Quantum","Encryption","Security"],image:"https://images.unsplash.com/photo-1563986768609-322da13575f3?w=800&q=80"},
+  {id:3,title:"Why Every Major Systems Project is Migrating to Rust in 2026",excerpt:"From Linux kernel modules to cloud hypervisors — Rust's memory safety guarantees are no longer a nice-to-have. They're a requirement.",category:"Programming",readTime:"10 min",date:"Apr 25, 2026",author:{name:"Priya Nair",role:"Staff Engineer",avatar:"PN"},tags:["Rust","Systems","Performance"],image:"https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=800&q=80"},
+  {id:4,title:"Apple Vision Pro 2's Eye-Tracking API Opens a New Era for Spatial Apps",excerpt:"Developers are building interfaces that respond to gaze alone — no hands, no voice. The results are uncanny and surprisingly productive.",category:"Gadgets",readTime:"5 min",date:"Apr 20, 2026",author:{name:"Jonah Park",role:"Hardware Correspondent",avatar:"JP"},tags:["Apple","AR/VR","UX"],image:"https://images.unsplash.com/photo-1622979135225-d2ba269cf1ac?w=800&q=80"},
+  {id:5,title:"The $100B AI Startup Landscape: Who's Left Standing After the Shakeout",excerpt:"After two years of aggressive investment, only a handful of AI startups have found durable business models. Here's what they have in common.",category:"Startups",readTime:"12 min",date:"Apr 15, 2026",author:{name:"Layla Hassan",role:"AI Correspondent",avatar:"LH"},tags:["Funding","AI","VC"],image:"https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=800&q=80"},
+  {id:6,title:"Edge Computing Isn't a Trend Anymore — It's the Default Architecture",excerpt:"With Cloudflare, Fastly, and AWS all pushing compute to the edge, the traditional server-centric model is quietly becoming legacy.",category:"Cloud Computing",readTime:"7 min",date:"Apr 10, 2026",author:{name:"Priya Nair",role:"Staff Engineer",avatar:"PN"},tags:["Edge","Cloud","Architecture"],image:"https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80"},
+  {id:7,title:"Figure 03 and Tesla Optimus Are Now on Factory Floors. What Happens Next?",excerpt:"Humanoid robots have graduated from demo stages. Real throughput numbers are in — and the economics are more complicated than the press releases suggest.",category:"Robotics",readTime:"9 min",date:"Apr 5, 2026",author:{name:"Marcus Webb",role:"Security Editor",avatar:"MW"},tags:["Robotics","Manufacturing","AI"],image:"https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&q=80"},
+  {id:8,title:"Zero Trust Architecture: A Practical Guide for Engineering Teams",excerpt:"Forget the marketing. Here's what ZTA actually means for your codebase, your infrastructure, and your incident response runbooks.",category:"Cybersecurity",readTime:"14 min",date:"Mar 30, 2026",author:{name:"Jonah Park",role:"Hardware Correspondent",avatar:"JP"},tags:["ZTA","Security","DevSecOps"],image:"https://images.unsplash.com/photo-1510511459019-5dda7724fd87?w=800&q=80"},
+];
+const TEAM=[
+  {name:"Layla Hassan",role:"AI Correspondent",bio:"Former researcher at DeepMind, covering the intersection of AI safety and commercial deployment.",avatar:"LH",posts:47},
+  {name:"Marcus Webb",role:"Security Editor",bio:"15 years in offensive security. Now writes about systems trying to stay one step ahead.",avatar:"MW",posts:63},
+  {name:"Priya Nair",role:"Staff Engineer",bio:"Ex-Google SRE who explains distributed systems to people who aren't ex-Google SREs.",avatar:"PN",posts:38},
+  {name:"Jonah Park",role:"Hardware Correspondent",bio:"Tears down gadgets for a living. Occasionally puts them back together.",avatar:"JP",posts:29},
+];
+const FAQS=[
+  {q:"How do I pitch a story?",a:"Send a brief pitch (under 300 words) to pitches@siliconpulse.io. We respond within 5 business days."},
+  {q:"Do you accept sponsored content?",a:"We clearly label all sponsored content and maintain full editorial independence. Contact our partnerships team for details."},
+  {q:"Can I reprint an article?",a:"Reach out with specific details — we consider reprints case-by-case with proper attribution and a link back."},
+  {q:"How do I report a factual error?",a:"Use the contact form with 'Correction' in the subject line. We take accuracy seriously and issue corrections promptly."},
+];
+const TIMELINE=[
+  {year:"2020",event:"SiliconPulse founded by a team of ex-engineers turned journalists."},
+  {year:"2021",event:"First 1M monthly readers milestone. Raised a seed round from Benchmark."},
+  {year:"2022",event:"Launched the weekly digest — now at 400K subscribers."},
+  {year:"2023",event:"Expanded coverage to cybersecurity and hardware in depth."},
+  {year:"2024",event:"Reached 2M readers. Launched the SiliconPulse podcast."},
+  {year:"2026",event:"Covering the AI era with 8 dedicated correspondents and growing."},
+];
+
+let currentPost=POSTS[0],activeFaq=null,activeFilter="All";
+
+function av(i,s,c){return`<div class="avatar" style="width:${s}px;height:${s}px;background:${c}22;border:1.5px solid ${c}44;color:${c};font-size:${Math.round(s*.33)}px">${i}</div>`}
+function badge(cat){const c=CC[cat]||"#6366f1";return`<span class="badge" style="background:${c}18;color:${c};border:1px solid ${c}30">${cat}</span>`}
+function card(p,large){
+  const c=CC[p.category]||"#6366f1",h=large?210:155;
+  return`<div class="post-card" onclick="openPost(${p.id})">
+    <div class="post-card-img" style="height:${h}px"><img src="${p.image}" alt="" loading="lazy" onerror="this.style.display='none'"><div class="post-card-img-overlay"></div><div class="post-card-badge">${badge(p.category)}</div></div>
+    <div class="post-card-body">
+      <div class="post-card-title" style="font-size:${large?18:15}px;-webkit-line-clamp:3">${p.title}</div>
+      <div class="post-card-excerpt">${p.excerpt}</div>
+      <div class="post-card-meta"><div class="post-card-author">${av(p.author.avatar,26,c)}<span class="post-card-author-name">${p.author.name}</span></div><div style="display:flex;gap:8px"><span class="post-card-time">${p.readTime}</span><span class="post-card-time">${p.date}</span></div></div>
+    </div></div>`}
+function footer(){return`<footer><div class="footer-inner"><div class="footer-grid"><div><div style="display:flex;align-items:center;gap:9px"><div class="nav-logo-icon">S</div><span class="nav-logo-text">SiliconPulse</span></div><p class="footer-desc">Deep-dive technology journalism for engineers, founders, and people who build things.</p></div><div><div class="footer-col-title">Content</div><button class="footer-link" onclick="showPage('home')">Home</button><button class="footer-link" onclick="showPage('blog')">Blog</button><button class="footer-link" onclick="showPage('about')">About</button></div><div><div class="footer-col-title">Topics</div><button class="footer-link" onclick="showPage('blog')">AI</button><button class="footer-link" onclick="showPage('blog')">Cybersecurity</button><button class="footer-link" onclick="showPage('blog')">Programming</button><button class="footer-link" onclick="showPage('blog')">Startups</button></div><div><div class="footer-col-title">Company</div><button class="footer-link" onclick="showPage('about')">About</button><button class="footer-link" onclick="showPage('contact')">Contact</button></div></div><div class="footer-bottom"><span class="footer-copy">© 2026 SiliconPulse. All rights reserved.</span><span class="footer-copy">Built for the curious.</span></div></div></footer>`}
+
+function initHome(){
+  document.getElementById('featured-posts').innerHTML=`<div style="display:flex;flex-direction:column">${card(POSTS[0],true)}</div><div style="display:flex;flex-direction:column;gap:18px">${card(POSTS[1],false)}${card(POSTS[2],false)}</div><div style="display:flex;flex-direction:column;gap:18px">${card(POSTS[3],false)}${card(POSTS[4],false)}</div>`;
+  document.getElementById('cat-grid').innerHTML=Object.entries(CC).map(([cat,c])=>`<button class="cat-card" style="background:${c}0e;border-color:${c}22" onclick="showPage('blog')"><div class="cat-icon">${CI[cat]}</div><div class="cat-name" style="color:${c}">${cat}</div><div class="cat-count">${POSTS.filter(p=>p.category===cat).length} articles</div></button>`).join('');
+  document.getElementById('authors-home').innerHTML=TEAM.map(m=>`<div class="author-card"><div style="display:flex;justify-content:center">${av(m.avatar,52,'#818cf8')}</div><div class="author-name">${m.name}</div><div class="author-role">${m.role}</div><p class="author-bio">${m.bio}</p><div style="font-size:11px;color:#334155">${m.posts} articles published</div></div>`).join('');
+  document.getElementById('footer-home').innerHTML=footer();
+}
+function initBlog(){
+  const cats=["All","AI","Cybersecurity","Programming","Startups","Gadgets","Cloud Computing","Robotics"];
+  document.getElementById('filter-bar').innerHTML=cats.map(c=>{const col=CC[c]||"#6366f1";const a=c==='All';return`<button class="filter-btn" id="fb-${c.replace(/ /g,'-')}" onclick="setFilter('${c}')" style="background:${a?col+'22':'transparent'};border-color:${a?col+'44':'#ffffff12'};color:${a?col:'#64748b'}">${c}</button>`}).join('');
+  renderBlog();
+  document.getElementById('footer-blog').innerHTML=footer();
+}
+function setFilter(cat){
+  activeFilter=cat;
+  ["All","AI","Cybersecurity","Programming","Startups","Gadgets","Cloud Computing","Robotics"].forEach(c=>{
+    const b=document.getElementById('fb-'+c.replace(/ /g,'-'));if(!b)return;
+    const col=CC[c]||"#6366f1";const a=c===cat;
+    b.style.background=a?col+'22':'transparent';b.style.borderColor=a?col+'44':'#ffffff12';b.style.color=a?col:'#64748b';
+  });
+  renderBlog();
+}
+function filterPosts(){renderBlog();}
+function renderBlog(){
+  const q=(document.getElementById('search-input')||{}).value||'';
+  const f=POSTS.filter(p=>(activeFilter==='All'||p.category===activeFilter)&&(p.title.toLowerCase().includes(q.toLowerCase())||p.excerpt.toLowerCase().includes(q.toLowerCase())));
+  const g=document.getElementById('blog-posts-grid'),nr=document.getElementById('no-results');
+  if(f.length===0){g.innerHTML='';nr.style.display='block';}else{nr.style.display='none';g.innerHTML=f.map(p=>card(p,true)).join('');}
+  document.getElementById('blog-count-text').textContent=`${f.length} article${f.length!==1?'s':''} ${activeFilter!=='All'?'in '+activeFilter:'across 7 categories'}`;
+}
+const BODY=["The announcement came quietly, buried in a blog post published on a Thursday afternoon. But within hours, the implications were impossible to ignore — and nothing in the industry's roadmaps had fully anticipated the timeline.","For the past eighteen months, the field has been building toward exactly this moment. Early signs were visible to anyone watching the incremental benchmark scores, the quietly updated model cards, the unusually vague disclosures from teams that had historically been more forthcoming.",'"This changes the frame entirely," said one researcher who asked not to be named. "We\'ve been having the wrong conversation for two years."',"The technical details, as far as they can be independently verified, are significant. The core architecture relies on a hybrid approach that combines elements seen in previous systems with several mechanisms that appear to be novel.","What's harder to quantify is the second-order effect: the way this development reshapes the competitive landscape, the funding dynamics, and the policy conversation building momentum in Washington and Brussels.","Three months ago, the prevailing consensus was that meaningful progress would take another year, possibly two. That timeline now looks optimistic — not because the predictions were careless, but because the rate of change was hard to model.","The implications for adjacent fields are already becoming visible. Infrastructure providers are revising capacity estimates. Tooling companies are scrambling to update integrations. Early-stage startups are quietly repricing their value propositions.","For now, the most useful posture is watchful attention: tracking what actually changes in deployment patterns, in user behavior, in the secondary markets that form around every significant infrastructure shift. The story is still being written."];
+function openPost(id){currentPost=POSTS.find(p=>p.id===id)||POSTS[0];renderPost();showPage('post');}
+function renderPost(){
+  const p=currentPost,c=CC[p.category]||"#6366f1";
+  document.getElementById('post-img').src=p.image;
+  document.getElementById('post-badge-wrap').innerHTML=badge(p.category);
+  document.getElementById('post-title').textContent=p.title;
+  document.getElementById('post-deck').textContent=p.excerpt;
+  document.getElementById('post-avatar-wrap').innerHTML=av(p.author.avatar,44,c);
+  document.getElementById('post-author-name').textContent=p.author.name;
+  document.getElementById('post-author-meta').textContent=`${p.author.role} · ${p.date} · ${p.readTime} read`;
+  document.getElementById('post-article-body').innerHTML=BODY.slice(0,4).map(t=>`<p>${t}</p>`).join('')+`<blockquote class="post-blockquote"><p>"The rate of change has outpaced our ability to build institutional responses. That's not a crisis — it's a design challenge."</p><cite>— Anonymous Senior Researcher</cite></blockquote>`+BODY.slice(4).map(t=>`<p>${t}</p>`).join('');
+  document.getElementById('post-tags').innerHTML=p.tags.map(t=>`<span class="post-tag">#${t}</span>`).join('');
+  const m=TEAM.find(x=>x.name===p.author.name)||TEAM[0];
+  document.getElementById('post-bio-card').innerHTML=`<div style="display:flex;align-items:center;gap:15px;margin-bottom:13px">${av(p.author.avatar,50,c)}<div><div style="font-family:'Syne',sans-serif;font-weight:700;color:#f1f5f9;font-size:16px">${p.author.name}</div><div style="font-size:12px;color:#818cf8;font-weight:600;margin-top:2px">${p.author.role}</div></div></div><p style="color:#64748b;font-size:14px;line-height:1.7;margin:0">${m.bio}</p>`;
+  const rel=POSTS.filter(r=>r.id!==p.id&&r.category===p.category).slice(0,3);
+  document.getElementById('related-section').innerHTML=rel.length?`<div style="margin-bottom:56px"><h3 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#f1f5f9;margin:0 0 22px">More in ${p.category}</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px">${rel.map(r=>card(r,false)).join('')}</div></div>`:'';
+  document.getElementById('footer-post').innerHTML=footer();
+}
+function initAbout(){
+  const as=document.getElementById('about-stats');
+  [{v:"2.4M",l:"Monthly Readers"},{v:"1,847",l:"Articles Published"},{v:"94",l:"Contributors"},{v:"6",l:"Years Running"}].forEach(s=>{as.innerHTML+=`<div style="background:#080f1e;border:1px solid #ffffff0a;border-radius:14px;padding:28px 20px;text-align:center"><div style="font-family:'Syne',sans-serif;font-size:40px;font-weight:800;color:#818cf8;letter-spacing:-.03em">${s.v}</div><div style="font-size:12px;color:#475569;margin-top:9px;text-transform:uppercase;letter-spacing:.07em">${s.l}</div></div>`;});
+  document.getElementById('team-grid').innerHTML=TEAM.map(m=>`<div class="team-card">${av(m.avatar,58,'#818cf8')}<div><div style="font-family:'Syne',sans-serif;font-weight:700;color:#f1f5f9;font-size:17px;margin-bottom:3px">${m.name}</div><div style="font-size:12px;color:#818cf8;font-weight:600;margin-bottom:10px">${m.role}</div><p style="color:#64748b;font-size:13.5px;line-height:1.7;margin:0 0 10px">${m.bio}</p><span style="font-size:12px;color:#334155">${m.posts} articles</span></div></div>`).join('');
+  document.getElementById('timeline-items').innerHTML=TIMELINE.map(t=>`<div class="timeline-item"><div class="timeline-dot"></div><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:#818cf8;min-width:36px">${t.year}</div><p style="color:#64748b;font-size:14px;line-height:1.7">${t.event}</p></div>`).join('');
+  document.getElementById('footer-about').innerHTML=footer();
+}
+function initContact(){
+  document.getElementById('faq-list').innerHTML=FAQS.map((f,i)=>`<div class="faq-item"><button class="faq-btn" onclick="toggleFaq(${i})"><span>${f.q}</span><span id="fi${i}" style="color:#475569;font-size:18px;transition:transform .2s;display:inline-block">+</span></button><div id="fa${i}" class="faq-ans" style="display:none">${f.a}</div></div>`).join('');
+  document.getElementById('footer-contact').innerHTML=footer();
+}
+function toggleFaq(i){
+  if(activeFaq===i){document.getElementById('fa'+i).style.display='none';document.getElementById('fi'+i).style.transform='none';activeFaq=null;return;}
+  if(activeFaq!==null){document.getElementById('fa'+activeFaq).style.display='none';document.getElementById('fi'+activeFaq).style.transform='none';}
+  document.getElementById('fa'+i).style.display='block';document.getElementById('fi'+i).style.transform='rotate(45deg)';activeFaq=i;
+}
+function subscribeNL(){
+  const v=document.getElementById('nl-input').value.trim();
+  if(!v||!v.includes('@'))return;
+  document.getElementById('nl-form-wrap').innerHTML='<div style="color:#10b981;font-size:15px;font-weight:600">✓ You\'re on the list. Welcome.</div>';
+}
+function submitContact(){
+  if(!document.getElementById('cf-name').value||!document.getElementById('cf-email').value||!document.getElementById('cf-message').value)return;
+  document.getElementById('contact-form-wrap').innerHTML='<div style="background:#10b98115;border:1px solid #10b98130;border-radius:11px;padding:24px;color:#10b981;font-size:14px">✓ Message received. We\'ll get back to you within 2 business days.</div>';
+}
+const PAGES=['home','blog','post','about','contact'];
+function showPage(name){
+  PAGES.forEach(p=>{
+    document.getElementById('page-'+p).classList.toggle('active',p===name);
+    const nb=document.getElementById('nav-'+p);if(nb)nb.classList.toggle('active',p===name);
+  });
+  document.getElementById('progress-bar').style.display=name==='post'?'block':'none';
+  window.scrollTo(0,0);
+}
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>20);
+  if(document.getElementById('progress-bar').style.display!=='none'){
+    const d=document.documentElement,s=d.scrollTop||document.body.scrollTop,t=d.scrollHeight-d.clientHeight;
+    document.getElementById('progress-fill').style.width=Math.min(100,(s/t)*100)+'%';
+  }
+});
+initHome();initBlog();initAbout();initContact();renderPost();
+</script>
+</body>
+</html>
